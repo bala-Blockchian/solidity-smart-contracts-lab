@@ -24,7 +24,10 @@ contract DigitalBank {
         // Update the state before sending money (Security Best Practice)
         balances[msg.sender] -= _amount;
         
-        // Transfer the actual ETH to the user's wallet
-        payable(msg.sender).transfer(_amount);
+        // 2. Use .call to send ETH
+        (bool success, ) = payable(msg.sender).call{value: _amount}("");
+        
+        // 3. Handle the failure case
+        require(success, "Transfer failed.");
     }
 }
